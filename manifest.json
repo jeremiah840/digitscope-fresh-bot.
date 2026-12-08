@@ -1,0 +1,8 @@
+{
+  "name": "DigitScopeAI Analysis Tool",
+  "short_name": "DigitScopeAI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080b18",
+  "theme_color": "#080b18"
+}
