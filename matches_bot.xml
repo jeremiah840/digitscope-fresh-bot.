@@ -1,0 +1,133 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<xml xmlns="http://www.w3.org/1999/xhtml" is_dbot="true" collection="false"><variables>
+    <variable type="" id="latest_digit_message_var" islocal="false" iscloud="false">Latest Digit Message</variable>
+    <variable type="" id="analysis_engine_name_var" islocal="false" iscloud="false">Neural Analysis Engine</variable>
+    <variable type="" id="analysis_engine_version_var" islocal="false" iscloud="false">Analysis Engine Version</variable>
+    <variable type="" id="sync_bot_version_var" islocal="false" iscloud="false">Sync Bot Version</variable>
+    <variable type="" id="html_prediction_var" islocal="false" iscloud="false">HTML Prediction</variable>
+    <variable type="" id="html_prediction_type_var" islocal="false" iscloud="false">HTML Prediction Type</variable>
+    <variable type="" id="html_predicted_digit_var" islocal="false" iscloud="false">HTML Predicted Digit</variable>
+    <variable type="" id="html_confidence_var" islocal="false" iscloud="false">HTML Confidence Percentage</variable>
+    <variable type="" id="html_confidence_level_var" islocal="false" iscloud="false">HTML Confidence Level</variable>
+    <variable type="" id="html_match_rate_var" islocal="false" iscloud="false">HTML Match Rate</variable>
+    <variable type="" id="html_market_var" islocal="false" iscloud="false">HTML Market</variable>
+    <variable type="" id="html_ticks_var" islocal="false" iscloud="false">HTML Ticks</variable>
+    <variable type="" id="html_contract_type_var" islocal="false" iscloud="false">HTML Contract Type</variable>
+    <variable type="" id="html_analysis_timestamp_var" islocal="false" iscloud="false">HTML Analysis Timestamp</variable>
+    <variable type="" id="html_message_id_var" islocal="false" iscloud="false">HTML Message ID</variable>
+    <variable type="" id="html_payload_json_var" islocal="false" iscloud="false">HTML Payload JSON</variable>
+    <variable type="" id="html_analysis_received_var" islocal="false" iscloud="false">HTML Analysis Received</variable>
+    <variable type="" id="html_ack_status_var" islocal="false" iscloud="false">HTML Acknowledgement Status</variable>
+  </variables>
+  <block type="trade_definition" id="trade_definition" deletable="false" x="0" y="0">
+    <comment pinned="false" h="180" w="460">ENGINE IDENTITY: Neural Analysis Engine
+Executor configuration: Matches contract, 1 tick duration, default stake 0.5.
+Market remains user-selectable in Trade parameters; current default is 1HZ100V.
+Prediction digit is initially 0 and can be changed in Trade options.
+The latest observed tick digit notification is retained.
+HTML synchronization fields are receiver fields; HTML/DBot runtime integration is configured separately.</comment>
+    <statement name="TRADE_OPTIONS">
+      <block type="trade_definition_market" id="market" deletable="false" movable="false">
+        <field name="MARKET_LIST">synthetic_index</field>
+        <field name="SUBMARKET_LIST">random_index</field>
+        <field name="SYMBOL_LIST">1HZ100V</field>
+        <next>
+          <block type="trade_definition_tradetype" id="trade_type" deletable="false" movable="false">
+            <field name="TRADETYPECAT_LIST">digits</field>
+            <field name="TRADETYPE_LIST">matchesdiffers</field>
+            <next>
+              <block type="trade_definition_contracttype" id="contract_type" deletable="false" movable="false">
+                <field name="TYPE_LIST">matches</field>
+                <next>
+                  <block type="trade_definition_candleinterval" id="candle_interval" deletable="false" movable="false">
+                    <field name="CANDLEINTERVAL_LIST">60</field>
+                    <next>
+                      <block type="trade_definition_restartbuysell" id="restart_buy_sell" deletable="false" movable="false">
+                        <field name="TIME_MACHINE_ENABLED">FALSE</field>
+                        <next>
+                          <block type="trade_definition_restartonerror" id="restart_on_error" deletable="false" movable="false">
+                            <field name="RESTARTONERROR">TRUE</field>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+    <statement name="SUBMARKET">
+      <block type="trade_definition_tradeoptions" id="trade_options">
+        <mutation has_first_barrier="false" has_second_barrier="false" has_prediction="true"/>
+        <field name="DURATIONTYPE_LIST">t</field>
+        <value name="DURATION">
+          <shadow type="math_number_positive" id="duration_shadow">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="AMOUNT">
+          <shadow type="math_number_positive" id="amount_shadow"><field name="NUM">0.5</field></shadow></value>
+        <value name="PREDICTION">
+          <shadow type="math_number_positive" id="prediction_shadow">
+            <field name="NUM">0</field>
+          </shadow>
+          <block type="math_number_positive" id="prediction_value">
+            <field name="NUM">0</field>
+          </block>
+        </value>
+      </block>
+    </statement>
+  </block>
+  <block type="before_purchase" id="before_purchase" deletable="false" x="0" y="600">
+    <statement name="BEFOREPURCHASE_STACK">
+      <block type="text_join" id="digit_message">
+        <field name="VARIABLE" id="latest_digit_message_var" variabletype="">Latest Digit Message</field>
+        <statement name="STACK">
+          <block type="text_statement" id="digit_message_label" movable="false">
+            <value name="TEXT">
+              <shadow type="text">
+                <field name="TEXT">Observed last digit (not a prediction): </field>
+              </shadow>
+            </value>
+            <next>
+              <block type="text_statement" id="digit_message_value" movable="false">
+                <value name="TEXT">
+                  <shadow type="text">
+                    <field name="TEXT"/>
+                  </shadow>
+                  <block type="last_digit" id="latest_tick_digit"/>
+                </value>
+              </block>
+            </next>
+          </block>
+        </statement>
+        <next>
+          <block type="notify" id="display_latest_digit">
+            <field name="NOTIFICATION_TYPE">info</field>
+            <field name="NOTIFICATION_SOUND">silent</field>
+            <value name="MESSAGE">
+              <shadow type="text">
+                <field name="TEXT">Observed last digit</field>
+              </shadow>
+              <block type="variables_get" id="get_latest_digit_message">
+                <field name="VAR" id="latest_digit_message_var" variabletype="">Latest Digit Message</field>
+              </block>
+            </value>
+            <next>
+              <block type="purchase" id="purchase_digitunder">
+                <field name="PURCHASE_LIST">DIGITMATCH</field>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+  <block type="after_purchase" id="after_purchase" x="0" y="900">
+    <statement name="AFTERPURCHASE_STACK">
+      <block type="trade_again" id="trade_again"/></statement>
+  </block>
+</xml>
